@@ -80,6 +80,8 @@ sequenceDiagram
 
 **No database connection is held during external calls** (payment gateway, Telegram).
 
+**Stale orders expire automatically.** Orders stuck in `new` hold reserved stock. A small reaper job cancels orders older than a configurable timeout with a conditional `UPDATE ... WHERE status = 'new'` plus an outbox event; the stock worker releases the items and the customer is notified. Several reaper instances can run safely, and a late payment attempt for an expired order is skipped. *Tests: `test_stale_new_order_is_expired`, `test_running_twice_expires_once`.*
+
 **Secure account linking.** The one-time code is consumed with a single `DELETE ... RETURNING`, so two simultaneous uses cannot both succeed. *Test: `test_link_code_works_only_once`.*
 
 ## Reliability: what happens when something fails
@@ -94,6 +96,7 @@ sequenceDiagram
 | Duplicate delivery | Skipped by conditional updates or processed-message records |
 | Customer blocks the bot | The chat is unlinked, no retries |
 | Two buyers, one item left | Exactly one order succeeds |
+| Order never gets paid (e.g. payment message in the DLQ) | Expired after the timeout, stock released, customer notified |
 
 ## Data model
 
@@ -196,6 +199,3 @@ pytest -m integration   # needs a running RabbitMQ and no running workers
 
 On every push, GitHub Actions applies the migrations to an empty database, runs `alembic check` (fails if a model changed without a migration), runs the test suite, runs the integration test against a real RabbitMQ, and builds the Docker image.
 
-## Next steps
-
-Releasing stock held by orders stuck in `new`, cleaning up published outbox rows, growing retry delays, and Redis caching with rate limiting.

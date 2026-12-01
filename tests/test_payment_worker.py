@@ -136,3 +136,19 @@ async def test_missing_order_raises_not_found(engine, outbox):
         await worker.process_order(999, db_engine=engine)
 
     assert await outbox() == []
+
+
+async def test_expired_order_is_not_charged(engine, make_order, outbox, monkeypatch):
+    _, order_id = await make_order(status="expired")
+    calls = []
+
+    async def counting_charge(oid, amount):
+        calls.append(oid)
+
+    monkeypatch.setattr(worker, "charge", counting_charge)
+
+    await worker.process_order(order_id, db_engine=engine)
+
+    assert calls == []                                       
+    assert await get_status(engine, order_id) == "expired"   
+    assert await outbox() == []

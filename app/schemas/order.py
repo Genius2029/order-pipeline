@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from datetime import datetime
 
 class OrderItemCreate(BaseModel):
     product_id: int
@@ -26,7 +27,7 @@ class OrderSummary(BaseModel):
     id: int
     status: str
     total_amount: Decimal
-    created_at: str
+    created_at: datetime
 
 
 class OrderRead(OrderSummary):

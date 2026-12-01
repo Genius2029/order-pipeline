@@ -27,6 +27,7 @@ tg_bot = Bot(token=os.getenv("BOT_TOKEN"))
 MESSAGES = {
     "paid": "Order #{id} has been paid. Amount: {total}.",
     "failed": "Payment for order #{id} did not go through. Please try placing the order again.",
+    "expired": "Order #{id} has expired. Please try placing the order again.",
 }
 
 

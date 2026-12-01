@@ -1,3 +1,4 @@
+import pytest
 import asyncio
 from decimal import Decimal
 
@@ -13,8 +14,8 @@ async def get_stock(engine, product_id):
         return (await session.get(Product, product_id)).stock
 
 
-async def create_failed_order_with_item(engine, make_order, quantity=3, stock=5):
-    _, order_id = await make_order(status="failed")
+async def create_failed_order_with_item(engine, make_order, status="failed", quantity=3, stock=5):
+    _, order_id = await make_order(status=status)
     async with AsyncSession(engine) as session:
         product = Product(name="Cable", price=Decimal("3.00"), stock=stock)
         session.add(product)
@@ -71,12 +72,21 @@ async def test_last_item_is_sold_only_once(api, user_headers, other_user_headers
     assert (await api.get(f"/products/{monitor}")).json()["stock"] == 0
 
 
-async def test_restock_returns_items(engine, make_order):
-    order_id, product_id = await create_failed_order_with_item(engine, make_order)
+@pytest.mark.parametrize("status", ["failed", "expired"])
+async def test_restock_returns_items(engine, make_order, status):
+    order_id, product_id = await create_failed_order_with_item(engine, make_order, status=status)
 
-    await stock_worker.handle_restock({"order_id": order_id}, "m1", db_engine=engine)
+    await stock_worker.handle_restock({"order_id": order_id}, f"m-{status}", db_engine=engine)
 
     assert await get_stock(engine, product_id) == 8     # 5 + 3
+
+
+async def test_restock_ignores_paid_order(engine, make_order):
+    order_id, product_id = await create_failed_order_with_item(engine, make_order, status="paid")
+
+    await stock_worker.handle_restock({"order_id": order_id}, "m-paid", db_engine=engine)
+
+    assert await get_stock(engine, product_id) == 5     # paid order is not return stock
 
 
 async def test_duplicate_message_restocks_once(engine, make_order):

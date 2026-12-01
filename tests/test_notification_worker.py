@@ -139,3 +139,15 @@ async def test_duplicate_message_notifies_once(engine, make_order, monkeypatch):
     await notification.handle_notification({"order_id": order_id}, "msg-1", db_engine=engine)
 
     assert len(fake.sent) == 1
+
+
+async def test_expired_order_notification(engine, make_order, monkeypatch):
+    _, order_id = await make_order(status="expired", chat_id=777)
+    fake = FakeBot()
+    monkeypatch.setattr(notification, "tg_bot", fake)
+
+    await notification.handle_notification({"order_id": order_id}, db_engine=engine)
+
+    assert fake.sent == [
+        (777, notification.MESSAGES["expired"].format(id=order_id, total="50.00"))
+    ]

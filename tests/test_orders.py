@@ -2,6 +2,8 @@ from decimal import Decimal
 
 from app.core.messaging import Broker
 
+from datetime import datetime
+
 async def test_order_total_is_calculated_by_server(api, user_headers, products):
     keyboard, mouse, _ = products
     response = await api.post(
@@ -164,3 +166,14 @@ async def test_order_is_accepted_even_if_broker_is_down(api, user_headers, produ
 
     assert response.status_code == 201
     assert len((await api.get("/orders", headers=user_headers)).json()) == 1
+
+
+async def test_order_created_at_is_a_timestamp_with_timezone(api, user_headers, products):
+    response = await api.post(
+        "/orders",
+        json={"items": [{"product_id": products[0], "quantity": 1}]},
+        headers=user_headers,
+    )
+
+    created_at = datetime.fromisoformat(response.json()["created_at"].replace("Z", "+00:00"))
+    assert created_at.tzinfo is not None

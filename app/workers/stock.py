@@ -38,8 +38,8 @@ async def handle_restock(data: dict, message_id=None, db_engine=engine):
         status = result.scalar_one_or_none()
         if status is None:
             raise OrderNotFound(order_id)
-        if status != "failed":
-            logger.warning("Order %s is %s, not failed: nothing to release", order_id, status)
+        if status not in ("failed", "expired"):
+            logger.warning("Order %s is %s: nothing to release", order_id, status)
             return
 
         result = await session.execute(

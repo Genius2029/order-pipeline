@@ -78,6 +78,10 @@ services:
   stock-worker:
     <<: *app
     command: python -m app.workers.stock
+  
+  reaper:
+    <<: *app
+    command: python -m app.workers.reaper
 
   bot:
     <<: *app
