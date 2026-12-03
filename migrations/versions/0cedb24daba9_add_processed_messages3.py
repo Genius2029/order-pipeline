@@ -1,7 +1,7 @@
 """add processed messages3
 
 Revision ID: 0cedb24daba9
-Revises: d8e101fd3ce0
+Revises: 7e715089c767
 Create Date: 2026-11-17 16:56:31.825603
 
 """
@@ -14,7 +14,7 @@ import sqlmodel
 
 # revision identifiers, used by Alembic.
 revision: str = '0cedb24daba9'
-down_revision: Union[str, Sequence[str], None] = 'd8e101fd3ce0'
+down_revision: Union[str, Sequence[str], None] = '7e715089c767'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

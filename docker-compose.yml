@@ -20,7 +20,7 @@ x-app: &app
 
 services:
   db:
-    image: postgres:19
+    image: postgres:16
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}

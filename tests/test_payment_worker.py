@@ -167,4 +167,4 @@ async def test_on_message_binds_context_for_handler_logs():
     await on_message(FakeMessage(b'{"order_id": 5}'))
 
     assert seen == {"queue": "some.queue", "message_id": "test-id", "order_id": 5}
-    assert current_fields() == {}            # после обработки контекст чист
+    assert current_fields() == {}            # after processing the context is clear
