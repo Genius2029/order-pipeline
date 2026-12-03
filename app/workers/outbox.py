@@ -6,10 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from app.core.messaging import broker
+from app.core.logconfig import setup_logging
 from app.database import engine
 from app.models.outbox_event import OutboxEvent
+from app.core.health import beat
+from app.core.logconfig import log_fields
 
-logging.basicConfig(level=logging.INFO)
+
 logger = logging.getLogger("outbox-relay")
 
 POLL_INTERVAL = 1.0     
@@ -38,7 +41,8 @@ async def relay_once(db_engine=engine) -> bool:
         session.add(event)
         await session.commit()
 
-    logger.info("Relayed %s (%s)", routing_key, message_id)
+    with log_fields(order_id=payload.get("order_id"), message_id=message_id):
+        logger.info("Relayed %s", routing_key)
     return True
 
 
@@ -47,6 +51,7 @@ async def main():
     logger.info("Outbox relay started")
     try:
         while True:
+            beat()
             try:
                 sent = await relay_once()
             except Exception:
@@ -59,6 +64,7 @@ async def main():
 
 
 if __name__ == "__main__":
+    setup_logging("outbox-relay")
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

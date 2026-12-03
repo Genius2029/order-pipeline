@@ -10,8 +10,9 @@ from app.models.order_item import OrderItem
 from app.models.product import Product
 from app.workers.base import PermanentError, run_worker
 from app.workers.dedupe import mark_processed
+from app.core.logconfig import setup_logging
 
-logging.basicConfig(level=logging.INFO)
+
 logger = logging.getLogger("stock-worker")
 
 CONSUMER = "stock"
@@ -62,4 +63,5 @@ async def handle_restock(data: dict, message_id=None, db_engine=engine):
 
 
 if __name__ == "__main__":
+    setup_logging("stock-worker")
     run_worker(QUEUE_NAME, handle_restock)

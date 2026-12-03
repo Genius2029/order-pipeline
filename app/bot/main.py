@@ -13,9 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import engine
 from app.models.telegram_link_code import TelegramLinkCode
 from app.models.user import User
+from app.core.health import heartbeat_loop
+from app.core.logconfig import setup_logging
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO)
 
 router = Router()
 
@@ -65,10 +66,15 @@ async def main():
     bot = Bot(token=os.getenv("BOT_TOKEN"))
     dp = Dispatcher()
     dp.include_router(router)
-    await dp.start_polling(bot)
+    heartbeat = asyncio.create_task(heartbeat_loop())
+    try:
+        await dp.start_polling(bot)
+    finally:
+        heartbeat.cancel()
 
 
 if __name__ == "__main__":
+    setup_logging("bot")
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

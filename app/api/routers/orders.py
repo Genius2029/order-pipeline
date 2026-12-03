@@ -6,6 +6,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from sqlalchemy import update
 
 from app.core.security import get_current_user
+from app.core.logconfig import log_fields
 from app.database import get_session
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -21,7 +22,7 @@ from app.schemas.order import (
 
 import logging
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("api.orders")
 
 router = APIRouter()
 
@@ -32,6 +33,7 @@ async def create_order(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(get_current_user),
 ):
+    user_id = current_user.id
     # 1. discarding duplicates
     quantities: dict[int, int] = {}
     for item in data.items:
@@ -91,6 +93,9 @@ async def create_order(
         )
     session.add(OutboxEvent(routing_key="order.created", payload={"order_id": order_id}))
     await session.commit()
+
+    with log_fields(order_id=order_id, user_id=user_id):
+            logger.info("Order created: %s item(s), total %s", len(items_read), total)
 
     return OrderRead(
         id=order_id,

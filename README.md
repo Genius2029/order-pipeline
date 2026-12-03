@@ -98,6 +98,13 @@ sequenceDiagram
 | Two buyers, one item left | Exactly one order succeeds |
 | Order never gets paid (e.g. payment message in the DLQ) | Expired after the timeout, stock released, customer notified |
 
+## Operations
+
+- **Health checks.** The API exposes `/health` (liveness) and `/ready` (readiness: database only, since the API does not depend on RabbitMQ). Workers write a heartbeat file that Docker checks, so `docker compose ps` shows which service is stuck.
+- **Structured logs.** Every service logs JSON lines with `service`, `message` and, where relevant, `order_id` and `message_id`. One command shows the whole life of an order across services:
+  `docker compose logs --no-log-prefix | grep -E '"order_id": 70[,}]' | sort`
+- **Housekeeping.** Published outbox rows, old processed-message records and expired Telegram link codes are cleaned up periodically; unpublished events are never deleted.
+
 ## Data model
 
 ```mermaid
@@ -139,7 +146,7 @@ Interactive documentation: `/docs`.
 
 ## Tech stack
 
-Python 3.13, FastAPI (async), SQLModel / SQLAlchemy 2 with asyncpg, PostgreSQL 16, Alembic, RabbitMQ with aio-pika, aiogram 3, pytest, Docker Compose, GitHub Actions.
+Python 3.14, FastAPI (async), SQLModel / SQLAlchemy 2 with asyncpg, PostgreSQL 16, Alembic, RabbitMQ with aio-pika, aiogram 3, pytest, Docker Compose, GitHub Actions.
 
 ## Project structure
 

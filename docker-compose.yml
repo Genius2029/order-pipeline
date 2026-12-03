@@ -11,10 +11,16 @@ x-app: &app
       condition: service_completed_successfully
     rabbitmq:
       condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/heartbeat) )) -lt 90"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 30s
 
 services:
   db:
-    image: postgres:16
+    image: postgres:19
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -50,6 +56,8 @@ services:
     <<: *app
     command: alembic upgrade head
     restart: "no"
+    healthcheck:
+      disable: true
     depends_on:
       db:
         condition: service_healthy
@@ -62,6 +70,12 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   outbox-relay:
     <<: *app

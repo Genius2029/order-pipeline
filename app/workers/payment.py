@@ -8,12 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import select
 
 from app.core.payments import PaymentDeclined, charge
+from app.core.logconfig import setup_logging
 from app.database import engine
 from app.models.order import Order
 from app.models.outbox_event import OutboxEvent
 from app.workers.base import PermanentError, make_on_message, run_worker
 
-logging.basicConfig(level=logging.INFO)
+
 logger = logging.getLogger("payment-worker")
 
 QUEUE_NAME = "payment.order_created"
@@ -73,4 +74,5 @@ on_message = make_on_message(QUEUE_NAME, handle_payment)
 
 
 if __name__ == "__main__":
+    setup_logging("payment-worker")
     run_worker(QUEUE_NAME, handle_payment)

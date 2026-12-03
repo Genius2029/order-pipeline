@@ -14,9 +14,10 @@ from app.workers.dedupe import mark_processed, was_processed
 from app.models.order import Order
 from app.models.user import User
 from app.workers.base import PermanentError, run_consumer
+from app.core.logconfig import setup_logging
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO)
+
 logger = logging.getLogger("notification-worker")
 
 QUEUE_NAME = "notification.order_events"
@@ -96,6 +97,7 @@ async def main():
 
 
 if __name__ == "__main__":
+    setup_logging("notification-worker")
     try:
         asyncio.run(main())
     except KeyboardInterrupt:

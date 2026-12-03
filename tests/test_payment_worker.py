@@ -152,3 +152,19 @@ async def test_expired_order_is_not_charged(engine, make_order, outbox, monkeypa
     assert calls == []                                       
     assert await get_status(engine, order_id) == "expired"   
     assert await outbox() == []
+
+
+from app.core.logconfig import current_fields
+from app.workers.base import make_on_message
+
+async def test_on_message_binds_context_for_handler_logs():
+    seen = {}
+
+    async def handler(data, message_id=None):
+        seen.update(current_fields())
+
+    on_message = make_on_message("some.queue", handler)
+    await on_message(FakeMessage(b'{"order_id": 5}'))
+
+    assert seen == {"queue": "some.queue", "message_id": "test-id", "order_id": 5}
+    assert current_fields() == {}            # после обработки контекст чист
