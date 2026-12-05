@@ -11,6 +11,7 @@ from app.models.product import Product
 from app.workers.base import PermanentError, run_worker
 from app.workers.dedupe import mark_processed
 from app.core.logconfig import setup_logging
+from app.core.cache import cache
 
 
 logger = logging.getLogger("stock-worker")
@@ -59,6 +60,7 @@ async def handle_restock(data: dict, message_id=None, db_engine=engine):
             )
         await session.commit()
 
+    await cache.invalidate_products()
     logger.info("Restocked order %s (%s items)", order_id, len(items))
 
 

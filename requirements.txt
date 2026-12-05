@@ -10,3 +10,4 @@ alembic
 aio-pika
 sqlalchemy[asyncio]
 aiogram
+redis

@@ -4,6 +4,7 @@ x-app: &app
   env_file: .env
   restart: unless-stopped
   environment:
+    REDIS_URL: redis://redis:6379/0
     DATABASE_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/orders_db
     RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672/
   depends_on:
@@ -76,6 +77,17 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
+
+    redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   outbox-relay:
     <<: *app

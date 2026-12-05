@@ -7,6 +7,7 @@ from sqlalchemy import update
 
 from app.core.security import get_current_user
 from app.core.logconfig import log_fields
+from app.core.cache import cache
 from app.database import get_session
 from app.models.order import Order
 from app.models.order_item import OrderItem
@@ -93,6 +94,7 @@ async def create_order(
         )
     session.add(OutboxEvent(routing_key="order.created", payload={"order_id": order_id}))
     await session.commit()
+    await cache.invalidate_products()
 
     with log_fields(order_id=order_id, user_id=user_id):
             logger.info("Order created: %s item(s), total %s", len(items_read), total)
