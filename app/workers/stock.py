@@ -11,7 +11,7 @@ from app.models.product import Product
 from app.workers.base import PermanentError, run_worker
 from app.workers.dedupe import mark_processed
 from app.core.logconfig import setup_logging
-from app.core.cache import cache
+from app.core import cache
 
 
 logger = logging.getLogger("stock-worker")

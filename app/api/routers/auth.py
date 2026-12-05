@@ -17,6 +17,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.core.ratelimit import ip_rate_limit
 from app.database import get_session
 from app.models.user import User
 from app.schemas.user import UserCreate, UserLogin, UserRead
@@ -24,7 +25,7 @@ from app.schemas.user import UserCreate, UserLogin, UserRead
 router = APIRouter()
 
 
-@router.post("/register", response_model=UserRead, status_code=201)
+@router.post("/register", response_model=UserRead, status_code=201, dependencies=[Depends(ip_rate_limit("register", 10, 3600))])
 async def register(data: UserCreate, session: AsyncSession = Depends(get_session)):
     result = await session.execute(select(User).where(User.email == data.email))
     if result.scalars().first():
@@ -41,7 +42,7 @@ async def register(data: UserCreate, session: AsyncSession = Depends(get_session
     return user
 
 
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(ip_rate_limit("login", 5, 60))])
 async def login(data: UserLogin, session: AsyncSession = Depends(get_session)):
     result = await session.execute(select(User).where(User.email == data.email))
     user = result.scalars().first()

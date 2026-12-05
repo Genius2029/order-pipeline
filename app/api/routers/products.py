@@ -3,7 +3,7 @@ from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.core.security import get_current_admin
-from app.core.cache import cache 
+from app.core import cache 
 from app.database import get_session
 from app.models.product import Product
 from app.schemas.product import ProductCreate, ProductRead, ProductUpdate

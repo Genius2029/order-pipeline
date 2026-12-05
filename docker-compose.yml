@@ -78,7 +78,7 @@ services:
       retries: 3
       start_period: 20s
 
-    redis:
+  redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:

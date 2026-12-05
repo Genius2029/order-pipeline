@@ -8,7 +8,7 @@ from app.api.routers.auth import router as auth_router
 from app.api.routers.orders import router as orders_router
 from app.api.routers.products import router as products_router
 from app.core.logconfig import setup_logging
-from app.core.cache import cache
+from app.core import cache
 from app.database import get_session
 
 

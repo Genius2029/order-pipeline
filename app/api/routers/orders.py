@@ -7,13 +7,16 @@ from sqlalchemy import update
 
 from app.core.security import get_current_user
 from app.core.logconfig import log_fields
-from app.core.cache import cache
+from app.core import cache
+from app.core.ratelimit import user_rate_limit
+
 from app.database import get_session
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.product import Product
 from app.models.user import User
 from app.models.outbox_event import OutboxEvent
+
 from app.schemas.order import (
     OrderCreate,
     OrderItemRead,
@@ -28,7 +31,7 @@ logger = logging.getLogger("api.orders")
 router = APIRouter()
 
 
-@router.post("/orders", response_model=OrderRead, status_code=201)
+@router.post("/orders", response_model=OrderRead, status_code=201, dependencies=[Depends(user_rate_limit("orders", 10, 60))])
 async def create_order(
     data: OrderCreate,
     session: AsyncSession = Depends(get_session),
