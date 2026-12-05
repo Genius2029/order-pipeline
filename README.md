@@ -58,10 +58,15 @@ sequenceDiagram
 
 ## Features
 
-- JWT authentication, admin-only product management, customers can only see their own orders
-- Stock reserved atomically at order time; failed payments return the stock
-- Prices calculated on the server and copied into each order item, so later price changes do not rewrite history
-- Telegram notifications; account linking by a one-time link that expires after 15 minutes
+- Orders are accepted immediately; payment, stock and notifications run asynchronously
+- Stock is reserved atomically when an order is placed, and released if the payment fails or the order expires
+- Unpaid orders expire automatically after a configurable timeout
+- Prices are calculated on the server and stored with each order item
+- Customers receive Telegram notifications about their orders, linked through a one-time link
+- Retries with a delay, dead-letter queues for messages that need manual attention
+- Product catalog cached in Redis, with rate limiting on login, registration and order creation
+- Health endpoints (`/health`, `/ready`) and structured JSON logs with order IDs
+- Admin-only product management; customers see only their own orders
 - Alembic migrations, pytest suite, GitHub Actions CI with real PostgreSQL and RabbitMQ
 
 ## Engineering decisions
@@ -84,6 +89,12 @@ sequenceDiagram
 
 **Secure account linking.** The one-time code is consumed with a single `DELETE ... RETURNING`, so two simultaneous uses cannot both succeed. *Test: `test_link_code_works_only_once`.*
 
+**Cache-aside with versioned keys.** The product catalog is cached in Redis; every key contains a version number, and any change to a product or its stock just increments the version, so there is no key scanning and stale writes land under dead keys. A TTL bounds staleness even if an invalidation is missed. *Tests: `test_order_invalidates_product_cache`, `test_product_update_invalidates_cache`.*
+
+**Atomic fixed-window rate limiting.** Login, registration and order creation are limited per IP or per user. The counter is created with its expiry and incremented in a single Redis transaction, so a crash can never leave a counter that blocks a client forever. Responses are `429` with `Retry-After`. *Tests: `test_hit_allows_up_to_limit_then_blocks`, `test_orders_are_rate_limited_per_user`.*
+
+**Redis is optional (fail-open).** If Redis is unavailable the API falls back to the database and skips rate limiting instead of failing requests. *Test: `test_api_works_when_redis_is_down`.*
+
 ## Reliability: what happens when something fails
 
 | Failure | Behaviour |
@@ -97,6 +108,7 @@ sequenceDiagram
 | Customer blocks the bot | The chat is unlinked, no retries |
 | Two buyers, one item left | Exactly one order succeeds |
 | Order never gets paid (e.g. payment message in the DLQ) | Expired after the timeout, stock released, customer notified |
+| Redis is down | The API keeps working from the database; caching and rate limiting are skipped |
 
 ## Operations
 
@@ -146,7 +158,7 @@ Interactive documentation: `/docs`.
 
 ## Tech stack
 
-Python 3.14, FastAPI (async), SQLModel / SQLAlchemy 2 with asyncpg, PostgreSQL 16, Alembic, RabbitMQ with aio-pika, aiogram 3, pytest, Docker Compose, GitHub Actions.
+Python 3.14, FastAPI (async), SQLModel / SQLAlchemy 2 with asyncpg, SQL 16, Redis, Alembic, RabbitMQ with aio-pika, aiogram 3, pytest, Docker Compose, GitHub Actions.
 
 ## Project structure
 

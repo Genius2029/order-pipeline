@@ -2,6 +2,7 @@ import os
 from decimal import Decimal
 
 import pytest
+import fakeredis.aioredis 
 from dotenv import load_dotenv
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -11,10 +12,10 @@ from sqlmodel import SQLModel, select
 
 from app.api.main import app
 from app.core.security import create_access_token, hash_password
-from app.database import get_session
 from app.core.messaging import Broker
+from app.core import cache
 
-
+from app.database import get_session
 from app.models.order import Order  
 from app.models.order_item import OrderItem 
 from app.models.product import Product
@@ -51,6 +52,15 @@ async def api(engine):
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+async def fake_redis(monkeypatch):
+    client = fakeredis.aioredis.FakeRedis(decode_responses=True)
+    monkeypatch.setattr(cache, "redis_client", client)
+    yield client
+    await client.flushall()
+    await client.aclose()
 
 
 async def _create_user(engine, email: str, is_admin: bool = False) -> int:
