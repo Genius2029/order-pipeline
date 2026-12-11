@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/e7185ce0-d272-47dc-b3f6-8f92b851743b
-
 # Order Pipeline
 
 [English](README.md)
@@ -10,7 +6,7 @@ https://github.com/user-attachments/assets/e7185ce0-d272-47dc-b3f6-8f92b851743b
 
 ![CI](https://github.com/Genius2029/order-pipeline/actions/workflows/ci.yml/badge.svg)
 
-<!-- 데모 영상 -->
+https://github.com/user-attachments/assets/b4ffffa7-8ff7-47e0-bbc5-1ec47f9eb8a6
 
 **데모(약 60초):** 주문을 생성하면 고객에게 텔레그램 알림이 도착합니다. 이어서 RabbitMQ를 중지해도 주문은 계속 접수되고, 브로커가 복구되면 모든 알림이 전달됩니다.
 
@@ -24,9 +20,7 @@ https://github.com/user-attachments/assets/e7185ce0-d272-47dc-b3f6-8f92b851743b
 
 ```mermaid
 flowchart LR
-    Client["고객"] -->|"POST /orders"| API["API
-https://github.com/user-attachments/assets/0cb86cff-3502-49f8-b623-0013b31db160
-
+    Client["고객"] -->|"POST /orders"| API["API"]
     API -->|"주문 + 이벤트<br/>(한 트랜잭션)"| DB[("PostgreSQL")]
     Relay["아웃박스 릴레이"] -->|"미발행 이벤트 조회"| DB
     Relay -->|"발행"| MQ{{"RabbitMQ"}}
