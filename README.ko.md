@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/e7185ce0-d272-47dc-b3f6-8f92b851743b
+
 # Order Pipeline
 
 [English](README.md)
@@ -20,7 +24,9 @@
 
 ```mermaid
 flowchart LR
-    Client["고객"] -->|"POST /orders"| API["API"]
+    Client["고객"] -->|"POST /orders"| API["API
+https://github.com/user-attachments/assets/0cb86cff-3502-49f8-b623-0013b31db160
+
     API -->|"주문 + 이벤트<br/>(한 트랜잭션)"| DB[("PostgreSQL")]
     Relay["아웃박스 릴레이"] -->|"미발행 이벤트 조회"| DB
     Relay -->|"발행"| MQ{{"RabbitMQ"}}
