@@ -1,5 +1,7 @@
 # Order Pipeline
 
+[한국어](README.ko.md)
+
 An event-driven order processing backend. An order is accepted in milliseconds; payment, stock handling and customer notifications then happen asynchronously through RabbitMQ, with retries, dead-letter queues and idempotent consumers. The system keeps working when parts of it fail.
 
 ![CI](https://github.com/Genius2029/order-pipeline/actions/workflows/ci.yml/badge.svg)
