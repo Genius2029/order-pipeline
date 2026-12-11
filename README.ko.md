@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/b4ffffa7-8ff7-47e0-bbc5-1ec47f9eb8a6
 
 ## 만든 이유
 
-결제, 재고 확보, 고객 알림을 하나의 HTTP 요청 안에서 처리하면 응답이 느려지고, 한 단계만 실패해도 주문 전체가 실패합니다. 이 프로젝트는 그 문제의 일반적인 해결 방식과, 그 과정에서 생기는 실제 장애 상황(이벤트 유실, 중복 전달, 재시도, 동시 구매)을 직접 구현하고 테스트하기 위해 만들었습니다.
+결제,재고 확보, 고객 알림을 하나의 HTTP 요청 안에서 처리하면 응답이 느려지고, 한 단계만 실패해도 주문 전체가 실패합니다. 이 프로젝트는 그 문제의 일반적인 해결 방식과, 그 과정에서 생기는 실제 장애 상황(이벤트 유실, 중복 전달, 재시도, 동시 구매)을 직접 구현하고 테스트하기 위해 만들었습니다.
 
 결제 게이트웨이는 모의 구현이며 장애 발생 비율을 설정할 수 있습니다. 그 외의 부분은 모두 실제로 동작합니다.
 
@@ -78,7 +78,7 @@ flowchart LR
 
 ## 기술 스택
 
-Python 3.13, FastAPI(비동기), SQLModel / SQLAlchemy 2 + asyncpg, PostgreSQL 16, Alembic, RabbitMQ(aio-pika), Redis, aiogram 3, pytest, Docker Compose, GitHub Actions
+Python 3.14, FastAPI(비동기), SQLModel / SQLAlchemy 2 + asyncpg, PostgreSQL 16, Alembic, RabbitMQ(aio-pika), Redis, aiogram 3, pytest, Docker Compose, GitHub Actions
 
 ## 실행 방법
 
